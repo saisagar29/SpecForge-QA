@@ -25,7 +25,7 @@ dev = [
 ]
 
 [project.urls]
-Repository = "https://github.com/example/specforge-qa"
+Repository = "https://github.com/saisagar29/SpecForge-QA"
 
 [project.scripts]
 specforge = "packages.cli.main:main"

@@ -1,2 +1,2 @@
-/* Set after the GitHub repo exists (push-to-github.ps1 does this automatically). */
-window.SPECFORGE_REPO = "";
+/* GitHub repository URL used by the site's GitHub, docs and footer links. */
+window.SPECFORGE_REPO = "https://github.com/saisagar29/SpecForge-QA";
