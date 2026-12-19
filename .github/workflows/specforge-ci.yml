@@ -104,10 +104,11 @@ jobs:
         shell: bash
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "sha=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+            base_sha="${{ github.event.pull_request.base.sha }}"
           else
-            echo "sha=$(git rev-parse HEAD~1 2>/dev/null || git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            base_sha="$(git rev-parse HEAD~1 2>/dev/null || git rev-parse HEAD)"
           fi
+          printf 'sha=%s\n' "$base_sha" >> "$GITHUB_OUTPUT"
 
       - name: Self-tests
         run: python -m pytest tests -q
