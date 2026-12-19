@@ -176,6 +176,7 @@
       depends: depends ? depends[1].trim() : "",
       method: request ? request[1] : "GET",
       path: request ? request[2] : "/api/v1/demo",
+      valid: Boolean(heading && expect && request),
     };
   }
 
@@ -220,7 +221,7 @@
       row.style.opacity = "0";
       setTimeout(() => { row.style.transition = "opacity .3s"; row.style.opacity = "1"; }, 40 * index);
     });
-    $("#plan-id").textContent = `sf-demo-${clause.toLowerCase().replace("-", "")}`;
+    $("#plan-id").textContent = `sf-demo-${clause.toLowerCase().replace(/-/g, "")}`;
   }
 
   function renderGates(seed) {
@@ -255,15 +256,29 @@
     terminal.replaceChildren();
     results.hidden = true;
     progressBar.style.width = "0%";
+
+    if (!clause.valid) {
+      progressBar.style.width = "100%";
+      runStatus.textContent = "invalid spec";
+      line("specforge parse --spec-path specs", "info");
+      line("parse error: clause must define a '## <ID> — Title' heading, **Request:** and **Expect:** fields", "warn");
+      line("nothing executed; fix the clause and forge again", "dim");
+      runButton.disabled = false;
+      return;
+    }
+
     runStatus.textContent = "running";
+
+    const plan = scenarioPlan(clause.clause, clause.tags, useAI);
+    if (mode === "load" || mode === "all") plan.push({ kind: "load", title: `k6 ${mode === "all" ? "load" : "ramp"} profile with threshold gates` });
 
     const steps = [
       [`specforge parse --spec-path specs`, "info"],
       [`parsed 1 clause from 1 file: ${clause.clause}`, "ok"],
       [clause.depends ? `impact: ${clause.clause} + dependents (${clause.depends})` : `impact: ${clause.clause} (no dependents)`, "dim"],
       [`planner: mode=${mode}, ai_synthesis=${useAI ? "mock" : "off"}`, "info"],
-      [`generated ${scenarioPlan(clause.clause, clause.tags, useAI).length} scenarios -> generated/tests/`, "ok"],
-      [`pytest: collected ${scenarioPlan(clause.clause, clause.tags, useAI).length} tests`, "dim"],
+      [`generated ${plan.length} scenarios -> generated/tests/`, "ok"],
+      [`pytest: collected ${plan.length} tests`, "dim"],
       ["k6: staging script in native temp dir (UNC-safe)", "dim"],
       ["gates: p95 ✓  p99 ✓  error_rate ✓  throughput ✓", "ok"],
       ["report -> artifacts/report.json | summary.md | github-comment.md", "ok"],
@@ -278,7 +293,7 @@
       await sleep(160);
     }
 
-    renderScenarioList(scenarioPlan(clause.clause, clause.tags, useAI), clause.clause);
+    renderScenarioList(plan, clause.clause);
     renderGates(seed);
     results.hidden = false;
     runStatus.textContent = "passed";
