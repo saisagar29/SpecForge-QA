@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "specforge-qa"
+version = "0.1.0"
+description = "Automated quality engineering for product and service specifications"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "SpecForge QA contributors" }]
+dependencies = [
+    "pydantic>=2.6,<3",
+    "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<9",
+    "pytest-cov>=4.1,<6",
+    "mypy>=1.8,<2",
+    "ruff>=0.4,<1",
+    "types-PyYAML>=6.0,<7",
+]
+
+[project.urls]
+Repository = "https://github.com/example/specforge-qa"
+
+[project.scripts]
+specforge = "packages.cli.main:main"
+
+[tool.setuptools.packages.find]
+include = ["packages*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+markers = [
+    "spec(clause_id): traceability marker linking a test to a spec clause",
+    "mode(name): smoke, full, edge, load or all",
+    "kind(name): happy, functional, edge, contract, state, sla or load",
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SpecForge QA — turn product and service specifications into executable pytest suites, k6 load profiles and clause-level reports.">
+  <meta name="color-scheme" content="dark light">
+  <title>SpecForge QA — Specs in. Proof out.</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="SpecForge QA home">
+      <span class="brand-mark">SF</span>
+      <span class="brand-name">SpecForge <em>QA</em></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="#playground">Playground</a>
+      <a href="#features">Features</a>
+      <a href="#pipeline">How it works</a>
+      <a href="#docs">Docs</a>
+      <a href="#safety">Safety</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">◐</button>
+      <a class="btn btn-ghost" id="github-link" href="#docs" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="pulse"></span> Spec-driven quality engineering</span>
+        <h1>Specs in.<br><span class="gradient">Proof out.</span></h1>
+        <p class="lede">SpecForge QA reads your product and service specs, forges adversarial test plans with an <strong>opt-in AI synthesis engine</strong>, runs them against a mock or non-prod target, and maps every failure back to the exact spec clause.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#playground">Try the playground <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#docs">Read the docs</a>
+        </div>
+        <div class="trust-row" aria-label="Built with">
+          <span>Python 3.11+</span><span>Pydantic v2</span><span>pytest + k6</span><span>Zero SaaS lock-in</span>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="orbit orbit-outer"></div>
+        <div class="orbit orbit-mid"></div>
+        <div class="orbit orbit-inner"></div>
+        <div class="core"><span>SF</span><small>forge engine</small></div>
+        <div class="satellite sat-1"><b>26</b><span>clauses parsed</span></div>
+        <div class="satellite sat-2"><b>48</b><span>scenarios forged</span></div>
+        <div class="satellite sat-3"><b>4/4</b><span>gates passed</span></div>
+        <div class="satellite sat-4"><b>0</b><span>failures mapped</span></div>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Project at a glance">
+      <div class="metric"><strong data-count="26">0</strong><span>Spec clauses</span></div>
+      <div class="metric"><strong data-count="48">0</strong><span>Generated tests</span></div>
+      <div class="metric"><strong data-count="4">0</strong><span>Release gates</span></div>
+      <div class="metric"><strong data-count="0">0</strong><span>Paid services required</span></div>
+    </section>
+
+    <section class="section" id="playground">
+      <div class="section-head">
+        <span class="eyebrow">Interactive playground</span>
+        <h2>Forge a test plan in your browser</h2>
+        <p>Edit a clause, pick a mode and watch the engine plan, run and report. This is a <strong>local simulation</strong> — the same shape as a real <code>specforge run</code>, with no backend required.</p>
+      </div>
+
+      <div class="lab">
+        <div class="lab-panel lab-input">
+          <div class="panel-title"><span class="dot dot-blue"></span> Spec clause <span class="badge">input</span></div>
+          <label class="field-label" for="clause-input">Markdown clause</label>
+          <textarea id="clause-input" spellcheck="false" rows="13">## ORD-004 — Quantity boundary values
+**Requirement:** Quantities of 0 and 1001 must be rejected.
+**Request:** POST /api/v1/orders {"sku":"SKU-1","quantity":0,"currency":"USD"}
+**Expect:** 422
+**Headers:** X-Role: buyer
+**Severity:** high
+**Tags:** boundary, edge, validation
+**Depends:** ORD-001</textarea>
+          <div class="chips" aria-label="Example clauses">
+            <button class="chip" type="button" data-sample="order">Orders API</button>
+            <button class="chip" type="button" data-sample="sla">SLA policy</button>
+            <button class="chip" type="button" data-sample="fsm">State machine</button>
+          </div>
+          <div class="controls">
+            <label class="field-label" for="mode-select">Execution mode</label>
+            <select id="mode-select">
+              <option value="smoke">smoke — happy paths</option>
+              <option value="full" selected>full — all scenarios</option>
+              <option value="edge">edge — adversarial only</option>
+              <option value="load">load — k6 gates (opt-in)</option>
+            </select>
+            <label class="switch"><input type="checkbox" id="ai-toggle" checked><span></span> AI-assisted synthesis (opt-in)</label>
+            <button class="btn btn-primary" id="run-button" type="button">⚡ Forge &amp; run</button>
+            <button class="btn btn-ghost" id="clear-button" type="button">Reset</button>
+          </div>
+        </div>
+
+        <div class="lab-panel lab-output">
+          <div class="panel-title"><span class="dot dot-green"></span> Forge output <span class="badge" id="run-status">idle</span></div>
+          <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+          <div class="terminal" id="terminal" role="log" aria-live="polite"></div>
+          <div class="results" id="results" hidden>
+            <div class="results-head"><span id="plan-id">sf-demo</span><span id="result-badge" class="result-badge">passed</span></div>
+            <div class="scenario-list" id="scenario-list"></div>
+            <div class="gate-grid" id="gate-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head">
+        <span class="eyebrow">Capabilities</span>
+        <h2>Everything a spec-driven gate needs</h2>
+        <p>Deterministic by default, AI-assisted when you choose, and traceable all the way to a Markdown line number.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature"><div class="feature-icon">◇</div><h3>Adversarial catalog</h3><p>Boundaries, retries, RBAC, out-of-order webhooks, currency rounding, SLA breaches and invalid transitions — keyed to spec tags.</p></article>
+        <article class="feature"><div class="feature-icon">⌁</div><h3>Opt-in AI synthesis</h3><p>A narrow provider protocol lets any chat-completions endpoint add scenarios. Off by default; the deterministic engine keeps runs reproducible.</p></article>
+        <article class="feature"><div class="feature-icon">⤳</div><h3>Impact-only retesting</h3><p>Content hashes plus <code>**Depends:**</code> edges compute changed and transitively impacted clauses, so PRs re-run only what matters.</p></article>
+        <article class="feature"><div class="feature-icon">▦</div><h3>Living RTM</h3><p>Every clause links to scenarios, pytest node IDs and outcomes. Failures appear in the PR comment with a direct source link.</p></article>
+        <article class="feature"><div class="feature-icon">◫</div><h3>Load gates</h3><p>k6 profiles evaluate p95, p99, error rate and throughput. Missing k6 is reported as <em>skipped</em>, never as a false pass.</p></article>
+        <article class="feature"><div class="feature-icon">◈</div><h3>Mobile dispatch</h3><p>Run workflows and slash commands from GitHub Mobile. Non-prod allowlist, explicit load opt-in and hard VU/RPS/duration caps.</p></article>
+      </div>
+    </section>
+
+    <section class="section" id="pipeline">
+      <div class="section-head"><span class="eyebrow">Pipeline</span><h2>From repository to release decision</h2></div>
+      <ol class="pipeline">
+        <li><span class="step">01</span><h3>Ingest</h3><p>Markdown, OpenAPI and JSON state machines become content-hashed clauses.</p></li>
+        <li><span class="step">02</span><h3>Diff</h3><p>Compare with the base ref; walk reverse dependencies to find impacted work.</p></li>
+        <li><span class="step">03</span><h3>Forge</h3><p>Generate pytest suites and k6 profiles with deterministic or AI-assisted scenarios.</p></li>
+        <li><span class="step">04</span><h3>Report</h3><p>JSON, JUnit, Markdown and a clause-linked GitHub comment land in <code>artifacts/</code>.</p></li>
+      </ol>
+      <div class="flowline" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+
+    <section class="section" id="docs">
+      <div class="section-head"><span class="eyebrow">Documentation</span><h2>Start in under a minute</h2><p>Pick a topic. Every snippet is copyable.</p></div>
+      <div class="docs">
+        <nav class="docs-nav" aria-label="Documentation topics">
+          <button class="doc-tab active" type="button" data-doc="quickstart">Quickstart</button>
+          <button class="doc-tab" type="button" data-doc="specs">Spec format</button>
+          <button class="doc-tab" type="button" data-doc="cli">CLI reference</button>
+          <button class="doc-tab" type="button" data-doc="github">GitHub &amp; mobile</button>
+          <button class="doc-tab" type="button" data-doc="safety">Guardrails</button>
+          <button class="doc-tab" type="button" data-doc="llm">AI providers</button>
+        </nav>
+        <div class="docs-content">
+          <article class="doc-panel active" id="doc-quickstart">
+            <h3>Install and run offline</h3>
+            <p>No k6, no account, no network needed for the default path.</p>
+            <div class="code-block"><button class="copy" type="button">Copy</button><pre><code>python -m pip install -e ".[dev]"
+
+python -m packages.cli.main parse
+python -m packages.cli.main generate --mode full
+python -m packages.cli.main run --mode full
+python -m packages.cli.main report --format markdown</code></pre></div>
+            <p class="note">Outputs: <code>artifacts/report.json</code>, <code>junit-final.xml</code>, <code>summary.md</code>, <code>github-comment.md</code>.</p>
+          </article>
+          <article class="doc-panel" id="doc-specs">
+            <h3>Write a clause</h3>
+            <p>Stable IDs and fenced metadata fields make specs executable.</p>
+            <div class="code-block"><button class="copy" type="button">Copy</button><pre><code>## ORD-004 — Quantity boundary values
+**Requirement:** Quantities of 0 and 1001 must be rejected.
+**When:** `POST /api/v1/orders` with quantity=0
+**Then:** `422` with error=quantity_out_of_range
+**Request:** POST /api/v1/orders {"sku":"SKU-1","quantity":0,"currency":"USD"}
+**Expect:** 422
+**Headers:** X-Role: buyer
+**Severity:** high
+**Tags:** boundary, edge, validation
+**Depends:** ORD-001</code></pre></div>
+            <p class="note">Also supported: <code>*.json</code> with <code>openapi</code> or <code>states</code>/<code>transitions</code>, plus <code>thresholds.yaml</code>.</p>
+          </article>
+          <article class="doc-panel" id="doc-cli">
+            <h3>Command surface</h3>
+            <div class="code-block"><button class="copy" type="button">Copy</button><pre><code>specforge parse    [--spec-path specs] [--base-ref SHA] [--out artifacts]
+specforge generate [--mode full] [--impacted-only] [--out generated]
+specforge run      [--mode full|smoke|edge|load|all]
+                   [--target-env mock] [--base-url URL] [--allow-load]
+                   [--profile smoke|load|spike|soak] [--focus TAG]
+specforge report   [--format json|markdown|github-comment|junit]</code></pre></div>
+            <p class="note"><code>load</code> and <code>all</code> require <code>--allow-load</code>. k6 starts a local mock target automatically when <code>--target-env mock</code>.</p>
+          </article>
+          <article class="doc-panel" id="doc-github">
+            <h3>GitHub-first control plane</h3>
+            <p>Push to <code>specs/**</code> triggers a diff; pull requests get an upserted clause-linked comment.</p>
+            <div class="code-block"><button class="copy" type="button">Copy</button><pre><code>/specforge run smoke
+/specforge focus edge
+/specforge threshold p95_ms 250
+/specforge spec ORD-004 Clarify boundary note</code></pre></div>
+            <p class="note">From a phone: <strong>Actions → SpecForge Mobile Dispatch → Run workflow</strong>. Commands are limited to owners, members and collaborators.</p>
+          </article>
+          <article class="doc-panel" id="doc-safety">
+            <h3>Safety by construction</h3>
+            <div class="code-block"><button class="copy" type="button">Copy</button><pre><code>allowed_envs: [local, mock, qa, dev, staging]
+denied_envs: [prod, production, live]
+require_load_opt_in: true
+max_vus: 50
+max_rps: 200
+max_duration_seconds: 300</code></pre></div>
+            <p class="note">Enforced in workflow inputs, CLI parsing, Python guardrails and the generated k6 script itself.</p>
+          </article>
+          <article class="doc-panel" id="doc-llm">
+            <h3>Bring your own model</h3>
+            <p>Synthesis is off by default. Any chat-completions compatible endpoint works; no vendor SDK required.</p>
+            <div class="code-block"><button class="copy" type="button">Copy</button><pre><code>SPECFORGE_LLM_PROVIDER=openai-compatible
+SPECFORGE_LLM_BASE_URL=https://your-provider.example/v1
+SPECFORGE_LLM_MODEL=your-model
+SPECFORGE_LLM_API_KEY=...   # from your secret manager</code></pre></div>
+            <p class="note">Use <code>SPECFORGE_LLM_PROVIDER=mock</code> to exercise the same path fully offline.</p>
+          </article>
+        </div>
+      </div>
+      <div class="docs-cta">
+        <p>Want the full architecture and extension seams?</p>
+        <div><a class="btn btn-ghost" id="docs-link" href="#docs">Architecture guide ↗</a><a class="btn btn-ghost" id="source-link" href="#docs">Source on GitHub ↗</a></div>
+      </div>
+    </section>
+
+    <section class="section" id="safety">
+      <div class="section-head"><span class="eyebrow">Guardrails</span><h2>Safe to hand to a phone</h2><p>Four layers stand between a slash command and a load test.</p></div>
+      <div class="safety-grid">
+        <article><span>1</span><h3>Workflow inputs</h3><p>Fixed choice lists exclude production.</p></article>
+        <article><span>2</span><h3>CLI parsing</h3><p>Modes and focus strings are validated.</p></article>
+        <article><span>3</span><h3>Python policy</h3><p>Allowlist, deny list and explicit load opt-in.</p></article>
+        <article><span>4</span><h3>Generated caps</h3><p>VU, RPS and duration limits live in k6 itself.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand"><span class="brand-mark">SF</span><div><strong>SpecForge QA</strong><small>Specs in. Proof out.</small></div></div>
+    <p>Built with Python, pytest, k6 and GitHub Actions. No paid service required.</p>
+    <div class="footer-links"><a href="#home">Top ↑</a><a href="#docs">Docs</a><a id="footer-github" href="#docs">GitHub ↗</a></div>
+  </footer>
+  <button class="to-top" id="to-top" type="button" aria-label="Back to top">↑</button>
+</body>
+</html>

@@ -1,0 +1,33 @@
+version: 1
+
+profiles:
+  smoke:
+    vus: 2
+    duration_seconds: 15
+  load:
+    vus: 10
+    duration_seconds: 30
+  spike:
+    vus: 40
+    duration_seconds: 45
+  soak:
+    vus: 8
+    duration_seconds: 120
+
+gates:
+  p95_ms: 350
+  p99_ms: 800
+  error_rate_max: 0.01
+  throughput_min_rps: 5
+
+guardrails:
+  allowed_envs: [local, mock, qa, dev, staging]
+  denied_envs: [prod, production, live]
+  require_load_opt_in: true
+  max_vus: 50
+  max_rps: 200
+  max_duration_seconds: 300
+
+endpoints:
+  primary: /health
+  secondary: /api/v1/orders

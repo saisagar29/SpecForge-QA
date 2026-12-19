@@ -1,0 +1,72 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SpecForge Orders API",
+    "version": "1.0.0",
+    "description": "Contract source for scenario synthesis."
+  },
+  "servers": [{ "url": "http://127.0.0.1:8080" }],
+  "paths": {
+    "/api/v1/orders": {
+      "post": {
+        "operationId": "createOrder",
+        "summary": "Create an order",
+        "tags": ["orders", "contract"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["sku", "quantity", "currency"],
+                "properties": {
+                  "sku": { "type": "string", "minLength": 1 },
+                  "quantity": { "type": "integer", "minimum": 1, "maximum": 1000 },
+                  "currency": { "type": "string", "enum": ["USD", "EUR", "INR"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Order created" },
+          "401": { "description": "Missing credentials" },
+          "403": { "description": "Insufficient role" },
+          "422": { "description": "Validation failure" },
+          "502": { "description": "Downstream failure" }
+        }
+      },
+      "get": {
+        "operationId": "listOrders",
+        "summary": "List orders",
+        "tags": ["orders", "contract"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Order list" },
+          "401": { "description": "Missing credentials" }
+        }
+      }
+    },
+    "/api/v1/orders/{id}": {
+      "get": {
+        "operationId": "getOrder",
+        "summary": "Get order by id",
+        "tags": ["orders", "contract"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Order" },
+          "404": { "description": "Not found" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer" }
+    }
+  }
+}

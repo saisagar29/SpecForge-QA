@@ -1,0 +1,24 @@
+name: SpecForge command
+description: Trigger a SpecForge QA run or safe spec/threshold edit from GitHub Mobile
+title: "[SpecForge] "
+labels: [specforge]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Comment `/specforge <command>` on this issue. Only repository owners,
+        members and collaborators are allowed to run commands.
+
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: |
+        Examples:
+        - `/specforge run smoke`
+        - `/specforge focus edge`
+        - `/specforge threshold p95_ms 250`
+        - `/specforge spec ORD-004 Clarify boundary note`
+      placeholder: /specforge run smoke
+    validations:
+      required: true

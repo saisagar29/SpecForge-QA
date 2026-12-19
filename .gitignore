@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Generated reports are reproducible; keep the directory but not the contents.
+artifacts/*
+!artifacts/.gitkeep
+
+# Generated suites are reproducible from specs; keep the directory placeholder.
+generated/*
+!generated/.gitkeep
+
+.env
+*.pem

@@ -1,0 +1,48 @@
+name: SpecForge Mobile Dispatch
+
+# GitHub Mobile can start workflow_dispatch runs. Every input is constrained to
+# non-production targets; load execution still needs the explicit checkbox and
+# is re-validated by Guardrails in Python before k6 starts.
+on:
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: "Target environment (non-prod only)"
+        type: choice
+        options: [mock, qa, dev, staging]
+        default: mock
+      mode:
+        description: "Execution mode"
+        type: choice
+        options: [smoke, full, edge, load, all]
+        default: smoke
+      profile:
+        description: "k6 profile"
+        type: choice
+        options: [smoke, load, spike, soak]
+        default: smoke
+      spec_path:
+        description: "Spec directory"
+        type: string
+        default: specs
+      allow_load:
+        description: "Explicitly allow load (never in prod)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  dispatch:
+    name: Dispatch ${{ inputs.mode }} on ${{ inputs.target_env }}
+    uses: ./.github/workflows/specforge-ci.yml
+    with:
+      target_env: ${{ inputs.target_env }}
+      mode: ${{ inputs.mode }}
+      profile: ${{ inputs.profile }}
+      spec_path: ${{ inputs.spec_path }}
+      allow_load: ${{ inputs.allow_load }}
+      focus: ""
+    secrets: inherit

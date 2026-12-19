@@ -1,0 +1,177 @@
+name: SpecForge CI
+
+on:
+  workflow_call:
+    inputs:
+      target_env:
+        description: Non-production target environment
+        type: string
+        default: mock
+      mode:
+        description: smoke | full | edge | load | all
+        type: string
+        default: smoke
+      spec_path:
+        description: Spec directory
+        type: string
+        default: specs
+      profile:
+        description: smoke | load | spike | soak
+        type: string
+        default: smoke
+      allow_load:
+        description: Explicit opt-in for load/all execution
+        type: boolean
+        default: false
+      focus:
+        description: Optional tag focus, e.g. edge
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: Non-production target environment
+        type: choice
+        options: [mock, qa, dev, staging]
+        default: mock
+      mode:
+        description: Execution mode
+        type: choice
+        options: [smoke, full, edge, load, all]
+        default: smoke
+      spec_path:
+        description: Spec directory
+        type: string
+        default: specs
+      profile:
+        description: k6 profile
+        type: choice
+        options: [smoke, load, spike, soak]
+        default: smoke
+      allow_load:
+        description: I explicitly authorise load against a non-prod target
+        type: boolean
+        default: false
+      focus:
+        description: Optional tag focus
+        type: string
+        default: ""
+  push:
+    paths:
+      - "specs/**"
+      - "packages/**"
+      - "k6_scripts/**"
+      - "pyproject.toml"
+  pull_request:
+    paths:
+      - "specs/**"
+      - "packages/**"
+      - "k6_scripts/**"
+      - "pyproject.toml"
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: specforge-${{ github.ref }}-${{ inputs.mode || 'auto' }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install SpecForge QA
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Resolve base SHA for spec diff
+        id: base
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "sha=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "sha=$(git rev-parse HEAD~1 2>/dev/null || git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Self-tests
+        run: python -m pytest tests -q
+
+      - name: Parse specs and build RTM
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SPECFORGE_BASE_SHA: ${{ steps.base.outputs.sha }}
+        run: specforge parse --spec-path "${{ inputs.spec_path || 'specs' }}" --base-ref "$SPECFORGE_BASE_SHA" --out artifacts
+
+      - name: Generate suites
+        env:
+          SPECFORGE_MODE: ${{ inputs.mode || 'full' }}
+        run: specforge generate --spec-path "${{ inputs.spec_path || 'specs' }}" --out generated --mode "$SPECFORGE_MODE"
+
+      - name: Execute quality gate
+        shell: bash
+        env:
+          TARGET_ENV: ${{ inputs.target_env || 'mock' }}
+          MODE: ${{ inputs.mode || 'full' }}
+          PROFILE: ${{ inputs.profile || 'smoke' }}
+          ALLOW_LOAD: ${{ inputs.allow_load || false }}
+          FOCUS: ${{ inputs.focus || '' }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+          BASE_URL: ${{ vars.SPECFORGE_TARGET_URL || '' }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          args=(--mode "$MODE" --target-env "$TARGET_ENV" --profile "$PROFILE" --base-ref "$BASE_SHA")
+          if [ -n "$BASE_URL" ]; then args+=(--base-url "$BASE_URL"); fi
+          if [ "$ALLOW_LOAD" = "true" ]; then args+=(--allow-load); fi
+          if [ -n "$FOCUS" ]; then args+=(--focus "$FOCUS"); fi
+          specforge run "${args[@]}"
+
+      - name: Publish artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: specforge-report
+          path: |
+            artifacts/**
+            generated/**
+          retention-days: 14
+
+      - name: Comment on pull request
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = 'artifacts/github-comment.md';
+            const body = fs.existsSync(path)
+              ? fs.readFileSync(path, 'utf8')
+              : `SpecForge QA could not produce a report. Check the workflow logs.`;
+            const marker = '<!-- specforge-report -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }

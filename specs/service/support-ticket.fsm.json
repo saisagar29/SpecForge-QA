@@ -1,0 +1,25 @@
+{
+  "name": "support-ticket",
+  "version": "2.1.0",
+  "description": "Service state machine for ticketing workflow.",
+  "initial_state": "new",
+  "states": ["new", "triaged", "in_progress", "resolved", "closed", "cancelled"],
+  "transitions": [
+    { "from": "new", "to": "triaged", "guards": ["assignee_present"] },
+    { "from": "triaged", "to": "in_progress", "guards": [] },
+    { "from": "in_progress", "to": "resolved", "guards": ["resolution_note"] },
+    { "from": "resolved", "to": "closed", "guards": [] }
+  ],
+  "forbidden_transitions": [
+    { "from": "closed", "to": "new", "reason": "closed tickets are immutable" },
+    { "from": "resolved", "to": "triaged", "reason": "no backward transition from resolved" }
+  ],
+  "sla_policy": {
+    "P1": { "response_minutes": 15, "resolution_minutes": 240 },
+    "P2": { "response_minutes": 60, "resolution_minutes": 1440 }
+  },
+  "x-specforge": {
+    "severity": "high",
+    "endpoint": "/api/v1/tickets/TKT-1/transitions"
+  }
+}
