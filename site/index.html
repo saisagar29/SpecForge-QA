@@ -6,6 +6,7 @@
   <meta name="description" content="SpecForge QA — turn product and service specifications into executable pytest suites, k6 load profiles and clause-level reports.">
   <meta name="color-scheme" content="dark light">
   <title>SpecForge QA — Specs in. Proof out.</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='26' fill='%2367e8f9' text-anchor='middle'%3ESF%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script src="config.js" defer></script>
   <script src="app.js" defer></script>
@@ -54,7 +55,7 @@
         <div class="core"><span>SF</span><small>forge engine</small></div>
         <div class="satellite sat-1"><b>26</b><span>clauses parsed</span></div>
         <div class="satellite sat-2"><b>48</b><span>scenarios forged</span></div>
-        <div class="satellite sat-3"><b>4/4</b><span>gates passed</span></div>
+        <div class="satellite sat-3"><b>4</b><span>gates tracked</span></div>
         <div class="satellite sat-4"><b>0</b><span>failures mapped</span></div>
       </div>
     </section>
@@ -62,7 +63,7 @@
     <section class="metrics" aria-label="Project at a glance">
       <div class="metric"><strong data-count="26">0</strong><span>Spec clauses</span></div>
       <div class="metric"><strong data-count="48">0</strong><span>Generated tests</span></div>
-      <div class="metric"><strong data-count="4">0</strong><span>Release gates</span></div>
+      <div class="metric"><strong data-count="4">0</strong><span>Load gate thresholds</span></div>
       <div class="metric"><strong data-count="0">0</strong><span>Paid services required</span></div>
     </section>
 
@@ -161,10 +162,10 @@
             <p>No k6, no account, no network needed for the default path.</p>
             <div class="code-block"><button class="copy" type="button">Copy</button><pre><code>python -m pip install -e ".[dev]"
 
-python -m packages.cli.main parse
-python -m packages.cli.main generate --mode full
-python -m packages.cli.main run --mode full
-python -m packages.cli.main report --format markdown</code></pre></div>
+specforge parse
+specforge generate --mode full
+specforge run --mode full
+specforge report --format markdown</code></pre></div>
             <p class="note">Outputs: <code>artifacts/report.json</code>, <code>junit-final.xml</code>, <code>summary.md</code>, <code>github-comment.md</code>.</p>
           </article>
           <article class="doc-panel" id="doc-specs">
@@ -242,7 +243,7 @@ SPECFORGE_LLM_API_KEY=...   # from your secret manager</code></pre></div>
   <footer class="footer">
     <div class="footer-brand"><span class="brand-mark">SF</span><div><strong>SpecForge QA</strong><small>Specs in. Proof out.</small></div></div>
     <p>Built with Python, pytest, k6 and GitHub Actions. No paid service required.</p>
-    <div class="footer-links"><a href="#home">Top ↑</a><a href="#docs">Docs</a><a id="footer-github" href="#docs">GitHub ↗</a></div>
+    <div class="footer-links"><a href="#docs">Docs</a><a id="footer-github" href="#docs">GitHub ↗</a></div>
   </footer>
   <button class="to-top" id="to-top" type="button" aria-label="Back to top">↑</button>
 </body>

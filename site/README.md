@@ -22,4 +22,4 @@ python -m http.server 8000 --directory site
 
 `.github/workflows/pages.yml` deploys the `site/` directory to GitHub Pages on every push to `main` that touches `site/`, and can also be run manually with `workflow_dispatch`. In the repository settings, choose **Settings → Pages → Source: GitHub Actions** once; after that the workflow owns deployment.
 
-The playground is a **browser-only simulation** of a real `specforge run` — it explains the shape of the pipeline without needing a backend. Real execution is documented in the root `README.md`.
+The playground is a **browser-only simulation** of a real `specforge run` — it explains the shape of the pipeline without needing a backend. It validates that a clause defines a heading, `**Request:**` and `**Expect:**` before planning, reports malformed clauses as `invalid spec`, and marks AI synthesis as opt-in. Real execution is documented in the root `README.md`.

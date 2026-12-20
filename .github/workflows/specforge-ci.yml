@@ -101,14 +101,23 @@ jobs:
 
       - name: Resolve base SHA for spec diff
         id: base
+        continue-on-error: true
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            base_sha="${{ github.event.pull_request.base.sha }}"
-          else
-            base_sha="$(git rev-parse HEAD~1 2>/dev/null || git rev-parse HEAD)"
+          base=""
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$PR_BASE_SHA" ]; then
+            base="$PR_BASE_SHA"
           fi
-          printf 'sha=%s\n' "$base_sha" >> "$GITHUB_OUTPUT"
+          if [ -z "$base" ]; then
+            base="$(git rev-parse HEAD~1 2>/dev/null || true)"
+          fi
+          if [ -z "$base" ]; then
+            base="$(git rev-parse "$GITHUB_SHA" 2>/dev/null || true)"
+          fi
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
 
       - name: Self-tests
         run: python -m pytest tests -q
